@@ -1,0 +1,1766 @@
+// =============================
+// Q1. Rotate Array by K Positions
+// =============================
+import java.util.*;
+
+class Q1 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for(int i = 0; i < n; i++)
+            arr[i] = sc.nextInt();
+
+        int k = sc.nextInt();
+        k %= n;
+
+        for(int i = n - k; i < n; i++)
+            System.out.print(arr[i] + " ");
+
+        for(int i = 0; i < n - k; i++)
+            System.out.print(arr[i] + " ");
+    }
+}
+
+// =============================
+// Q2. Find the Missing Number
+// =============================
+import java.util.*;
+
+class Q2 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int sum = n * (n + 1) / 2;
+        int arrSum = 0;
+
+        for(int i = 0; i < n - 1; i++)
+            arrSum += sc.nextInt();
+
+        System.out.println(sum - arrSum);
+    }
+}
+
+// =============================
+// Q3. Reverse a Linked List
+// =============================
+import java.util.*;
+
+class Q3 {
+    static class Node {
+        int data;
+        Node next;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        Node head = null;
+
+        for(int i = 0; i < n; i++) {
+            Node newNode = new Node(sc.nextInt());
+            newNode.next = head;
+            head = newNode;
+        }
+
+        Node temp = head;
+        while(temp != null) {
+            System.out.print(temp.data + " ");
+            temp = temp.next;
+        }
+    }
+}
+
+// =============================
+// Q4. Detect Loop in Linked List
+// =============================
+import java.util.*;
+
+class Q4 {
+    static class Node {
+        int data;
+        Node next;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        Node head = null, tail = null;
+        Node[] nodes = new Node[n];
+
+        for(int i = 0; i < n; i++) {
+            Node newNode = new Node(sc.nextInt());
+            nodes[i] = newNode;
+
+            if(head == null)
+                head = tail = newNode;
+            else {
+                tail.next = newNode;
+                tail = newNode;
+            }
+        }
+
+        int pos = sc.nextInt();
+
+        if(pos != -1)
+            tail.next = nodes[pos];
+
+        Node slow = head, fast = head;
+        boolean loop = false;
+
+        while(fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+
+            if(slow == fast) {
+                loop = true;
+                break;
+            }
+        }
+
+        System.out.println(loop ? "Loop Found" : "No Loop");
+    }
+}
+
+// =============================
+// Q5. Next Greater Element
+// =============================
+import java.util.*;
+
+class Q5 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+        int[] res = new int[n];
+
+        for(int i = 0; i < n; i++)
+            arr[i] = sc.nextInt();
+
+        Stack<Integer> stack = new Stack<>();
+
+        for(int i = n - 1; i >= 0; i--) {
+            while(!stack.isEmpty() && stack.peek() <= arr[i])
+                stack.pop();
+
+            res[i] = stack.isEmpty() ? -1 : stack.peek();
+
+            stack.push(arr[i]);
+        }
+
+        for(int x : res)
+            System.out.print(x + " ");
+    }
+}
+
+// =============================
+// Q6. Infix to Postfix
+// =============================
+import java.util.*;
+
+class Q6 {
+
+    static int precedence(char ch) {
+        switch(ch) {
+            case '+':
+            case '-': return 1;
+            case '*':
+            case '/': return 2;
+            case '^': return 3;
+        }
+        return -1;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String exp = sc.next();
+
+        Stack<Character> stack = new Stack<>();
+        StringBuilder result = new StringBuilder();
+
+        for(char ch : exp.toCharArray()) {
+
+            if(Character.isLetterOrDigit(ch))
+                result.append(ch);
+
+            else if(ch == '(')
+                stack.push(ch);
+
+            else if(ch == ')') {
+                while(!stack.isEmpty() && stack.peek() != '(')
+                    result.append(stack.pop());
+                stack.pop();
+            }
+
+            else {
+                while(!stack.isEmpty() &&
+                      precedence(stack.peek()) >= precedence(ch))
+                    result.append(stack.pop());
+
+                stack.push(ch);
+            }
+        }
+
+        while(!stack.isEmpty())
+            result.append(stack.pop());
+
+        System.out.println(result);
+    }
+}
+
+// =============================
+// Q7. Priority Queue
+// =============================
+import java.util.*;
+
+class Q7 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        PriorityQueue<Integer> pq =
+                new PriorityQueue<>(Collections.reverseOrder());
+
+        while(true) {
+            String cmd = sc.next();
+
+            if(cmd.equals("INSERT")) {
+                int x = sc.nextInt();
+                pq.add(x);
+            }
+
+            else if(cmd.equals("DELETE")) {
+                if(!pq.isEmpty())
+                    pq.poll();
+            }
+
+            else if(cmd.equals("DISPLAY")) {
+                ArrayList<Integer> list = new ArrayList<>(pq);
+                Collections.sort(list, Collections.reverseOrder());
+
+                for(int x : list)
+                    System.out.print(x + " ");
+
+                System.out.println();
+            }
+
+            else if(cmd.equals("STOP"))
+                break;
+        }
+    }
+}
+
+// =============================
+// Q8. First Non-Repeating Character
+// =============================
+import java.util.*;
+
+class Q8 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String str = sc.next();
+
+        int[] freq = new int[256];
+        Queue<Character> q = new LinkedList<>();
+
+        for(char ch : str.toCharArray()) {
+            freq[ch]++;
+            q.add(ch);
+
+            while(!q.isEmpty() && freq[q.peek()] > 1)
+                q.poll();
+
+            if(q.isEmpty())
+                System.out.print("-1 ");
+            else
+                System.out.print(q.peek() + " ");
+        }
+    }
+}
+
+// =============================
+// Q9. Count Ways to Climb Stairs
+// =============================
+import java.util.*;
+
+class Q9 {
+
+    static int ways(int n) {
+        if(n <= 1)
+            return 1;
+
+        return ways(n - 1) + ways(n - 2);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        System.out.println(ways(n));
+    }
+}
+
+// =============================
+// Q10. Power Using Recursion
+// =============================
+import java.util.*;
+
+class Q10 {
+
+    static long power(long a, long b) {
+        if(b == 0)
+            return 1;
+
+        return a * power(a, b - 1);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        long a = sc.nextLong();
+        long b = sc.nextLong();
+
+        System.out.println(power(a, b));
+    }
+}
+
+// =============================
+// Q11. First and Last Occurrence
+// =============================
+import java.util.*;
+
+class Q11 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for(int i = 0; i < n; i++)
+            arr[i] = sc.nextInt();
+
+        int target = sc.nextInt();
+
+        int first = -1, last = -1;
+
+        int low = 0, high = n - 1;
+
+        while(low <= high) {
+            int mid = (low + high) / 2;
+
+            if(arr[mid] == target) {
+                first = mid;
+                high = mid - 1;
+            }
+            else if(arr[mid] < target)
+                low = mid + 1;
+            else
+                high = mid - 1;
+        }
+
+        low = 0;
+        high = n - 1;
+
+        while(low <= high) {
+            int mid = (low + high) / 2;
+
+            if(arr[mid] == target) {
+                last = mid;
+                low = mid + 1;
+            }
+            else if(arr[mid] < target)
+                low = mid + 1;
+            else
+                high = mid - 1;
+        }
+
+        System.out.println(first + " " + last);
+    }
+}
+
+// =============================
+// Q12. Jump Search
+// =============================
+import java.util.*;
+
+class Q12 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for(int i = 0; i < n; i++)
+            arr[i] = sc.nextInt();
+
+        int key = sc.nextInt();
+
+        int step = (int)Math.sqrt(n);
+        int prev = 0;
+
+        while(arr[Math.min(step, n) - 1] < key) {
+            prev = step;
+            step += (int)Math.sqrt(n);
+
+            if(prev >= n) {
+                System.out.println(-1);
+                return;
+            }
+        }
+
+        for(int i = prev; i < Math.min(step, n); i++) {
+            if(arr[i] == key) {
+                System.out.println(i);
+                return;
+            }
+        }
+
+        System.out.println(-1);
+    }
+}
+
+// =============================
+// Q13. Selection Sort
+// =============================
+import java.util.*;
+
+class Q13 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for(int i = 0; i < n; i++)
+            arr[i] = sc.nextInt();
+
+        for(int i = 0; i < n - 1; i++) {
+            int min = i;
+
+            for(int j = i + 1; j < n; j++) {
+                if(arr[j] < arr[min])
+                    min = j;
+            }
+
+            int temp = arr[i];
+            arr[i] = arr[min];
+            arr[min] = temp;
+        }
+
+        for(int x : arr)
+            System.out.print(x + " ");
+    }
+}
+
+// =============================
+// Q14. Quick Sort
+// =============================
+import java.util.*;
+
+class Q14 {
+
+    static void quickSort(int[] arr, int low, int high) {
+        if(low < high) {
+
+            int pivot = arr[high];
+            int i = low - 1;
+
+            for(int j = low; j < high; j++) {
+                if(arr[j] < pivot) {
+                    i++;
+
+                    int temp = arr[i];
+                    arr[i] = arr[j];
+                    arr[j] = temp;
+                }
+            }
+
+            int temp = arr[i + 1];
+            arr[i + 1] = arr[high];
+            arr[high] = temp;
+
+            int pi = i + 1;
+
+            quickSort(arr, low, pi - 1);
+            quickSort(arr, pi + 1, high);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for(int i = 0; i < n; i++)
+            arr[i] = sc.nextInt();
+
+        quickSort(arr, 0, n - 1);
+
+        for(int x : arr)
+            System.out.print(x + " ");
+    }
+}
+
+// =============================
+// Q15. Heap Sort
+// =============================
+import java.util.*;
+
+class Q15 {
+
+    static void heapify(int[] arr, int n, int i) {
+        int largest = i;
+        int left = 2 * i + 1;
+        int right = 2 * i + 2;
+
+        if(left < n && arr[left] > arr[largest])
+            largest = left;
+
+        if(right < n && arr[right] > arr[largest])
+            largest = right;
+
+        if(largest != i) {
+            int temp = arr[i];
+            arr[i] = arr[largest];
+            arr[largest] = temp;
+
+            heapify(arr, n, largest);
+        }
+    }
+
+    static void heapSort(int[] arr) {
+        int n = arr.length;
+
+        for(int i = n / 2 - 1; i >= 0; i--)
+            heapify(arr, n, i);
+
+        for(int i = n - 1; i > 0; i--) {
+            int temp = arr[0];
+            arr[0] = arr[i];
+            arr[i] = temp;
+
+            heapify(arr, i, 0);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for(int i = 0; i < n; i++)
+            arr[i] = sc.nextInt();
+
+        heapSort(arr);
+
+        for(int x : arr)
+            System.out.print(x + " ");
+    }
+}
+
+
+//set 2
+
+// =============================
+// Q1. Find Second Largest Element
+// =============================
+import java.util.*;
+
+class Q1 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for(int i = 0; i < n; i++)
+            arr[i] = sc.nextInt();
+
+        int largest = Integer.MIN_VALUE;
+        int second = Integer.MIN_VALUE;
+
+        for(int x : arr) {
+            if(x > largest) {
+                second = largest;
+                largest = x;
+            }
+            else if(x > second && x != largest) {
+                second = x;
+            }
+        }
+
+        System.out.println(second == Integer.MIN_VALUE ? -1 : second);
+    }
+}
+
+// =============================
+// Q2. Reverse an Array
+// =============================
+import java.util.*;
+
+class Q2 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for(int i = 0; i < n; i++)
+            arr[i] = sc.nextInt();
+
+        int left = 0, right = n - 1;
+
+        while(left < right) {
+            int temp = arr[left];
+            arr[left] = arr[right];
+            arr[right] = temp;
+
+            left++;
+            right--;
+        }
+
+        for(int x : arr)
+            System.out.print(x + " ");
+    }
+}
+
+// =============================
+// Q3. Insert Node at Specific Position
+// =============================
+import java.util.*;
+
+class Q3 {
+
+    static class Node {
+        int data;
+        Node next;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        Node head = null, tail = null;
+
+        for(int i = 0; i < n; i++) {
+            Node newNode = new Node(sc.nextInt());
+
+            if(head == null)
+                head = tail = newNode;
+            else {
+                tail.next = newNode;
+                tail = newNode;
+            }
+        }
+
+        int pos = sc.nextInt();
+        int val = sc.nextInt();
+
+        Node newNode = new Node(val);
+
+        if(pos == 1) {
+            newNode.next = head;
+            head = newNode;
+        }
+        else {
+            Node temp = head;
+
+            for(int i = 1; i < pos - 1; i++)
+                temp = temp.next;
+
+            newNode.next = temp.next;
+            temp.next = newNode;
+        }
+
+        Node temp = head;
+        while(temp != null) {
+            System.out.print(temp.data + " ");
+            temp = temp.next;
+        }
+    }
+}
+
+// =============================
+// Q4. Delete Node by Value
+// =============================
+import java.util.*;
+
+class Q4 {
+
+    static class Node {
+        int data;
+        Node next;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        Node head = null, tail = null;
+
+        for(int i = 0; i < n; i++) {
+            Node node = new Node(sc.nextInt());
+
+            if(head == null)
+                head = tail = node;
+            else {
+                tail.next = node;
+                tail = node;
+            }
+        }
+
+        int x = sc.nextInt();
+
+        if(head != null && head.data == x) {
+            head = head.next;
+        }
+        else {
+            Node temp = head;
+            boolean found = false;
+
+            while(temp != null && temp.next != null) {
+                if(temp.next.data == x) {
+                    temp.next = temp.next.next;
+                    found = true;
+                    break;
+                }
+                temp = temp.next;
+            }
+
+            if(!found) {
+                System.out.println("Not Found");
+                return;
+            }
+        }
+
+        Node temp = head;
+        while(temp != null) {
+            System.out.print(temp.data + " ");
+            temp = temp.next;
+        }
+    }
+}
+
+// =============================
+// Q5. Balanced Parentheses
+// =============================
+import java.util.*;
+
+class Q5 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String str = sc.next();
+
+        Stack<Character> stack = new Stack<>();
+        boolean balanced = true;
+
+        for(char ch : str.toCharArray()) {
+
+            if(ch == '(' || ch == '{' || ch == '[')
+                stack.push(ch);
+
+            else {
+                if(stack.isEmpty()) {
+                    balanced = false;
+                    break;
+                }
+
+                char top = stack.pop();
+
+                if((ch == ')' && top != '(') ||
+                   (ch == '}' && top != '{') ||
+                   (ch == ']' && top != '[')) {
+                    balanced = false;
+                    break;
+                }
+            }
+        }
+
+        if(!stack.isEmpty())
+            balanced = false;
+
+        System.out.println(balanced ? "Balanced" : "Not Balanced");
+    }
+}
+
+// =============================
+// Q6. Evaluate Postfix Expression
+// =============================
+import java.util.*;
+
+class Q6 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String exp = sc.nextLine();
+
+        Stack<Integer> stack = new Stack<>();
+
+        String[] tokens = exp.split(" ");
+
+        for(String token : tokens) {
+
+            if(token.matches("-?\\d+")) {
+                stack.push(Integer.parseInt(token));
+            }
+            else {
+                int b = stack.pop();
+                int a = stack.pop();
+
+                switch(token) {
+                    case "+": stack.push(a + b); break;
+                    case "-": stack.push(a - b); break;
+                    case "*": stack.push(a * b); break;
+                    case "/": stack.push(a / b); break;
+                }
+            }
+        }
+
+        System.out.println(stack.pop());
+    }
+}
+
+// =============================
+// Q7. Circular Queue
+// =============================
+import java.util.*;
+
+class Q7 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        int[] queue = new int[n];
+        int front = -1, rear = -1;
+
+        while(true) {
+
+            String cmd = sc.next();
+
+            if(cmd.equals("ENQUEUE")) {
+
+                int x = sc.nextInt();
+
+                if((rear + 1) % n == front)
+                    continue;
+
+                if(front == -1)
+                    front = rear = 0;
+                else
+                    rear = (rear + 1) % n;
+
+                queue[rear] = x;
+            }
+
+            else if(cmd.equals("DEQUEUE")) {
+
+                if(front == -1)
+                    continue;
+
+                if(front == rear)
+                    front = rear = -1;
+                else
+                    front = (front + 1) % n;
+            }
+
+            else if(cmd.equals("DISPLAY")) {
+
+                if(front == -1) {
+                    System.out.println("Queue Empty");
+                    continue;
+                }
+
+                int i = front;
+
+                while(true) {
+                    System.out.print(queue[i] + " ");
+
+                    if(i == rear)
+                        break;
+
+                    i = (i + 1) % n;
+                }
+
+                System.out.println();
+            }
+
+            else if(cmd.equals("STOP"))
+                break;
+        }
+    }
+}
+
+// =============================
+// Q8. Generate Binary Numbers
+// =============================
+import java.util.*;
+
+class Q8 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        Queue<String> q = new LinkedList<>();
+        q.add("1");
+
+        for(int i = 1; i <= n; i++) {
+
+            String s = q.poll();
+
+            System.out.print(s + " ");
+
+            q.add(s + "0");
+            q.add(s + "1");
+        }
+    }
+}
+
+// =============================
+// Q9. Sum of Digits using Recursion
+// =============================
+import java.util.*;
+
+class Q9 {
+
+    static int sumDigits(int n) {
+        if(n == 0)
+            return 0;
+
+        return n % 10 + sumDigits(n / 10);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        System.out.println(sumDigits(n));
+    }
+}
+
+// =============================
+// Q10. Tower of Hanoi
+// =============================
+import java.util.*;
+
+class Q10 {
+
+    static void hanoi(int n, char source,
+                      char auxiliary, char destination) {
+
+        if(n == 1) {
+            System.out.println(
+                "Move disk 1 from " + source + " to " + destination);
+            return;
+        }
+
+        hanoi(n - 1, source, destination, auxiliary);
+
+        System.out.println(
+            "Move disk " + n + " from " + source + " to " + destination);
+
+        hanoi(n - 1, auxiliary, source, destination);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        hanoi(n, 'A', 'B', 'C');
+    }
+}
+
+// =============================
+// Q11. Linear Search
+// =============================
+import java.util.*;
+
+class Q11 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for(int i = 0; i < n; i++)
+            arr[i] = sc.nextInt();
+
+        int key = sc.nextInt();
+
+        for(int i = 0; i < n; i++) {
+            if(arr[i] == key) {
+                System.out.println(i + 1);
+                return;
+            }
+        }
+
+        System.out.println(-1);
+    }
+}
+
+// =============================
+// Q12. Binary Search
+// =============================
+import java.util.*;
+
+class Q12 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for(int i = 0; i < n; i++)
+            arr[i] = sc.nextInt();
+
+        int key = sc.nextInt();
+
+        int low = 0, high = n - 1;
+
+        while(low <= high) {
+
+            int mid = (low + high) / 2;
+
+            if(arr[mid] == key) {
+                System.out.println(mid + 1);
+                return;
+            }
+
+            if(arr[mid] < key)
+                low = mid + 1;
+            else
+                high = mid - 1;
+        }
+
+        System.out.println(-1);
+    }
+}
+
+// =============================
+// Q13. Bubble Sort
+// =============================
+import java.util.*;
+
+class Q13 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for(int i = 0; i < n; i++)
+            arr[i] = sc.nextInt();
+
+        for(int i = 0; i < n - 1; i++) {
+            for(int j = 0; j < n - i - 1; j++) {
+
+                if(arr[j] > arr[j + 1]) {
+                    int temp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = temp;
+                }
+            }
+        }
+
+        for(int x : arr)
+            System.out.print(x + " ");
+    }
+}
+
+// =============================
+// Q14. Insertion Sort
+// =============================
+import java.util.*;
+
+class Q14 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for(int i = 0; i < n; i++)
+            arr[i] = sc.nextInt();
+
+        for(int i = 1; i < n; i++) {
+
+            int key = arr[i];
+            int j = i - 1;
+
+            while(j >= 0 && arr[j] > key) {
+                arr[j + 1] = arr[j];
+                j--;
+            }
+
+            arr[j + 1] = key;
+        }
+
+        for(int x : arr)
+            System.out.print(x + " ");
+    }
+}
+
+// =============================
+// Q15. Merge Sort
+// =============================
+import java.util.*;
+
+class Q15 {
+
+    static void merge(int[] arr, int l, int m, int r) {
+
+        int n1 = m - l + 1;
+        int n2 = r - m;
+
+        int[] L = new int[n1];
+        int[] R = new int[n2];
+
+        for(int i = 0; i < n1; i++)
+            L[i] = arr[l + i];
+
+        for(int j = 0; j < n2; j++)
+            R[j] = arr[m + 1 + j];
+
+        int i = 0, j = 0, k = l;
+
+        while(i < n1 && j < n2) {
+
+            if(L[i] <= R[j])
+                arr[k++] = L[i++];
+            else
+                arr[k++] = R[j++];
+        }
+
+        while(i < n1)
+            arr[k++] = L[i++];
+
+        while(j < n2)
+            arr[k++] = R[j++];
+    }
+
+    static void mergeSort(int[] arr, int l, int r) {
+
+        if(l < r) {
+
+            int m = (l + r) / 2;
+
+            mergeSort(arr, l, m);
+            mergeSort(arr, m + 1, r);
+
+            merge(arr, l, m, r);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for(int i = 0; i < n; i++)
+            arr[i] = sc.nextInt();
+
+        mergeSort(arr, 0, n - 1);
+
+        for(int x : arr)
+            System.out.print(x + " ");
+    }
+}
+
+//set3
+
+// =============================
+// Q1. Second Largest Element
+// =============================
+import java.util.*;
+
+class Q1 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for(int i=0;i<n;i++)
+            arr[i]=sc.nextInt();
+
+        int largest=Integer.MIN_VALUE;
+        int second=Integer.MIN_VALUE;
+
+        for(int x:arr){
+            if(x>largest){
+                second=largest;
+                largest=x;
+            }
+            else if(x>second && x!=largest){
+                second=x;
+            }
+        }
+
+        System.out.println(second);
+    }
+}
+
+// =============================
+// Q2. Palindrome String
+// =============================
+import java.util.*;
+
+class Q2 {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+
+        String str=sc.next();
+        int i=0,j=str.length()-1;
+        boolean flag=true;
+
+        while(i<j){
+            if(str.charAt(i)!=str.charAt(j)){
+                flag=false;
+                break;
+            }
+            i++;
+            j--;
+        }
+
+        System.out.println(flag?"Yes":"No");
+    }
+}
+
+// =============================
+// Q3. Missing Number
+// =============================
+import java.util.*;
+
+class Q3 {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+
+        int n=sc.nextInt();
+
+        int sum=n*(n+1)/2;
+        int arrSum=0;
+
+        for(int i=0;i<n-1;i++)
+            arrSum+=sc.nextInt();
+
+        System.out.println(sum-arrSum);
+    }
+}
+
+// =============================
+// Q4. Reverse String
+// =============================
+import java.util.*;
+
+class Q4 {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+
+        String str=sc.next();
+
+        for(int i=str.length()-1;i>=0;i--)
+            System.out.print(str.charAt(i));
+    }
+}
+
+// =============================
+// Q5. Count Vowels
+// =============================
+import java.util.*;
+
+class Q5 {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+
+        String str=sc.next().toLowerCase();
+
+        int count=0;
+
+        for(char ch:str.toCharArray()){
+            if(ch=='a'||ch=='e'||ch=='i'||ch=='o'||ch=='u')
+                count++;
+        }
+
+        System.out.println(count);
+    }
+}
+
+// =============================
+// Q6. Kadane Algorithm
+// =============================
+import java.util.*;
+
+class Q6 {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+
+        int n=sc.nextInt();
+        int[] arr=new int[n];
+
+        for(int i=0;i<n;i++)
+            arr[i]=sc.nextInt();
+
+        int maxSoFar=arr[0];
+        int current=arr[0];
+
+        for(int i=1;i<n;i++){
+            current=Math.max(arr[i],current+arr[i]);
+            maxSoFar=Math.max(maxSoFar,current);
+        }
+
+        System.out.println(maxSoFar);
+    }
+}
+
+// =============================
+// Q7. Move Zeroes To End
+// =============================
+import java.util.*;
+
+class Q7 {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+
+        int n=sc.nextInt();
+        int[] arr=new int[n];
+
+        for(int i=0;i<n;i++)
+            arr[i]=sc.nextInt();
+
+        int index=0;
+
+        for(int i=0;i<n;i++){
+            if(arr[i]!=0)
+                arr[index++]=arr[i];
+        }
+
+        while(index<n)
+            arr[index++]=0;
+
+        for(int x:arr)
+            System.out.print(x+" ");
+    }
+}
+
+// =============================
+// Q8. Remove Duplicates Sorted Array
+// =============================
+import java.util.*;
+
+class Q8 {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+
+        int n=sc.nextInt();
+        int[] arr=new int[n];
+
+        for(int i=0;i<n;i++)
+            arr[i]=sc.nextInt();
+
+        System.out.print(arr[0]+" ");
+
+        for(int i=1;i<n;i++){
+            if(arr[i]!=arr[i-1])
+                System.out.print(arr[i]+" ");
+        }
+    }
+}
+
+// =============================
+// Q9. Binary Search
+// =============================
+import java.util.*;
+
+class Q9 {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+
+        int n=sc.nextInt();
+        int[] arr=new int[n];
+
+        for(int i=0;i<n;i++)
+            arr[i]=sc.nextInt();
+
+        int key=sc.nextInt();
+
+        int low=0,high=n-1;
+
+        while(low<=high){
+            int mid=(low+high)/2;
+
+            if(arr[mid]==key){
+                System.out.println("Index "+mid);
+                return;
+            }
+
+            if(arr[mid]<key)
+                low=mid+1;
+            else
+                high=mid-1;
+        }
+
+        System.out.println(-1);
+    }
+}
+
+// =============================
+// Q10. Anagram Check
+// =============================
+import java.util.*;
+
+class Q10 {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+
+        String s1=sc.next();
+        String s2=sc.next();
+
+        char[] a=s1.toCharArray();
+        char[] b=s2.toCharArray();
+
+        Arrays.sort(a);
+        Arrays.sort(b);
+
+        System.out.println(Arrays.equals(a,b)?"Yes":"No");
+    }
+}
+
+// =============================
+// Q11. Intersection Of Arrays
+// =============================
+import java.util.*;
+
+class Q11 {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+
+        int n1=sc.nextInt();
+        int[] a=new int[n1];
+
+        for(int i=0;i<n1;i++)
+            a[i]=sc.nextInt();
+
+        int n2=sc.nextInt();
+        int[] b=new int[n2];
+
+        for(int i=0;i<n2;i++)
+            b[i]=sc.nextInt();
+
+        HashSet<Integer> set=new HashSet<>();
+
+        for(int x:a)
+            set.add(x);
+
+        for(int x:b){
+            if(set.contains(x))
+                System.out.print(x+" ");
+        }
+    }
+}
+
+// =============================
+// Q12. First Non-Repeating Character
+// =============================
+import java.util.*;
+
+class Q12 {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+
+        String str=sc.next();
+
+        int[] freq=new int[256];
+
+        for(char ch:str.toCharArray())
+            freq[ch]++;
+
+        for(char ch:str.toCharArray()){
+            if(freq[ch]==1){
+                System.out.println(ch);
+                break;
+            }
+        }
+    }
+}
+
+// =============================
+// Q13. Rotate Array Right By K
+// =============================
+import java.util.*;
+
+class Q13 {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+
+        int n=sc.nextInt();
+        int[] arr=new int[n];
+
+        for(int i=0;i<n;i++)
+            arr[i]=sc.nextInt();
+
+        int k=sc.nextInt();
+        k%=n;
+
+        for(int i=n-k;i<n;i++)
+            System.out.print(arr[i]+" ");
+
+        for(int i=0;i<n-k;i++)
+            System.out.print(arr[i]+" ");
+    }
+}
+
+// =============================
+// Q14. Selection Sort
+// =============================
+import java.util.*;
+
+class Q14 {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+
+        int n=sc.nextInt();
+        int[] arr=new int[n];
+
+        for(int i=0;i<n;i++)
+            arr[i]=sc.nextInt();
+
+        for(int i=0;i<n-1;i++){
+
+            int min=i;
+
+            for(int j=i+1;j<n;j++){
+                if(arr[j]<arr[min])
+                    min=j;
+            }
+
+            int temp=arr[i];
+            arr[i]=arr[min];
+            arr[min]=temp;
+        }
+
+        for(int x:arr)
+            System.out.print(x+" ");
+    }
+}
+
+// =============================
+// Q15. Balanced Parentheses
+// =============================
+import java.util.*;
+
+class Q15 {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+
+        String str=sc.next();
+
+        Stack<Character> stack=new Stack<>();
+        boolean balanced=true;
+
+        for(char ch:str.toCharArray()){
+
+            if(ch=='('||ch=='{'||ch=='[')
+                stack.push(ch);
+
+            else{
+                if(stack.isEmpty()){
+                    balanced=false;
+                    break;
+                }
+
+                char top=stack.pop();
+
+                if((ch==')'&&top!='(')||
+                   (ch=='}'&&top!='{')||
+                   (ch==']'&&top!='[')){
+                    balanced=false;
+                    break;
+                }
+            }
+        }
+
+        if(!stack.isEmpty())
+            balanced=false;
+
+        System.out.println(balanced?"Balanced":"Not Balanced");
+    }
+}
+
+// =============================
+// Q16. Factorial Using Recursion
+// =============================
+import java.util.*;
+
+class Q16 {
+
+    static long fact(int n){
+        if(n==0||n==1)
+            return 1;
+
+        return n*fact(n-1);
+    }
+
+    public static void main(String[] args){
+        Scanner sc=new Scanner(System.in);
+
+        int n=sc.nextInt();
+
+        System.out.println(fact(n));
+    }
+}
+
+// =============================
+// Q17. Fibonacci Using Recursion
+// =============================
+import java.util.*;
+
+class Q17 {
+
+    static int fib(int n){
+        if(n<=1)
+            return n;
+
+        return fib(n-1)+fib(n-2);
+    }
+
+    public static void main(String[] args){
+        Scanner sc=new Scanner(System.in);
+
+        int n=sc.nextInt();
+
+        for(int i=0;i<n;i++)
+            System.out.print(fib(i)+" ");
+    }
+}
+
+// =============================
+// Q18. Longest Common Prefix
+// =============================
+import java.util.*;
+
+class Q18 {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+
+        int n=sc.nextInt();
+        String[] arr=new String[n];
+
+        for(int i=0;i<n;i++)
+            arr[i]=sc.next();
+
+        String prefix=arr[0];
+
+        for(int i=1;i<n;i++){
+
+            while(arr[i].indexOf(prefix)!=0){
+
+                prefix=prefix.substring(0,prefix.length()-1);
+
+                if(prefix.isEmpty()){
+                    System.out.println("");
+                    return;
+                }
+            }
+        }
+
+        System.out.println(prefix);
+    }
+}
+
+// =============================
+// Q19. Reverse Linked List
+// =============================
+import java.util.*;
+
+class Q19 {
+
+    static class Node{
+        int data;
+        Node next;
+
+        Node(int data){
+            this.data=data;
+        }
+    }
+
+    public static void main(String[] args){
+        Scanner sc=new Scanner(System.in);
+
+        int n=sc.nextInt();
+
+        Node head=null;
+
+        for(int i=0;i<n;i++){
+            Node node=new Node(sc.nextInt());
+            node.next=head;
+            head=node;
+        }
+
+        Node temp=head;
+
+        while(temp!=null){
+            System.out.print(temp.data+" ");
+            temp=temp.next;
+        }
+    }
+}
+
+// =============================
+// Q20. Prime Number Check
+// =============================
+import java.util.*;
+
+class Q20 {
+    public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+
+        int n=sc.nextInt();
+
+        if(n<=1){
+            System.out.println("No");
+            return;
+        }
+
+        boolean prime=true;
+
+        for(int i=2;i<=Math.sqrt(n);i++){
+            if(n%i==0){
+                prime=false;
+                break;
+            }
+        }
+
+        System.out.println(prime?"Yes":"No");
+    }
+}
